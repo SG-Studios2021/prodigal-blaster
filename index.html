@@ -1601,6 +1601,50 @@
         .sk-card.locked .sk-wings { filter: grayscale(1) brightness(.55); }
         .sk-card.locked .sk-wings::after { content: "\1F512"; position: absolute; left: 50%; top: 51%; transform: translate(-50%, -50%); font-size: 22px; }
         .sk-follow { display: block; max-width: 260px; text-align: center; text-decoration: none; background: #1877f2; border-color: #93c5fd; color: #fff; }
+
+        /* ---- Animated skin armory: every ship has its own aura ---- */
+        .sk-wrap { position: relative; overflow: hidden; border-color: rgba(125,211,252,.34); background: radial-gradient(ellipse at 50% 0%, rgba(30,64,175,.16), transparent 62%), rgba(2,6,23,.78); box-shadow: inset 0 1px 0 rgba(255,255,255,.035), 0 10px 32px rgba(0,0,0,.2); }
+        .sk-title { font-size: 12px; color: #e0f2fe; letter-spacing: .18em; text-shadow: 0 0 14px rgba(56,189,248,.7); }
+        .sk-subtitle { margin: -4px 0 10px; color: #94a3b8; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; }
+        .sk-card { --skin-a:#38bdf8; --skin-b:#22d3ee; position:relative; isolation:isolate; overflow:hidden; min-width:0; border-color:color-mix(in srgb, var(--skin-a) 45%, transparent); background:linear-gradient(155deg, color-mix(in srgb, var(--skin-a) 12%, #0f172a), rgba(2,6,23,.94) 72%); box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 0 12px color-mix(in srgb, var(--skin-a) 12%, transparent); transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease; }
+        .sk-card::before { content:""; position:absolute; z-index:-1; inset:-35%; pointer-events:none; opacity:.62; background:radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--skin-a) 30%, transparent), transparent 34%),radial-gradient(circle at 18% 82%, color-mix(in srgb, var(--skin-b) 20%, transparent), transparent 30%); animation:sk-aura-drift 5.5s ease-in-out infinite alternate; }
+        .sk-card::after { content:""; position:absolute; z-index:0; inset:0; pointer-events:none; opacity:.34; background-image:radial-gradient(circle, var(--skin-a) 1px, transparent 1.7px),radial-gradient(circle, var(--skin-b) 1px, transparent 1.7px); background-size:29px 31px,41px 37px; background-position:0 0,13px 17px; animation:sk-particle-float 8s linear infinite; mask-image:linear-gradient(to bottom,transparent,#000 18%,#000 82%,transparent); }
+        .sk-card > * { position:relative; z-index:1; }
+        .sk-card img { filter:drop-shadow(0 0 7px color-mix(in srgb, var(--skin-a) 75%, transparent)) drop-shadow(0 0 15px color-mix(in srgb, var(--skin-b) 36%, transparent)); transition:transform .25s ease,filter .25s ease; }
+        .sk-card .sk-name { color:#f8fafc; text-shadow:0 0 10px color-mix(in srgb, var(--skin-a) 58%, transparent); }
+        .sk-card .sk-btn { border-color:color-mix(in srgb, var(--skin-a) 55%, transparent); background:color-mix(in srgb, var(--skin-a) 15%, #0f172a); color:#f8fafc; }
+        .sk-card .sk-btn.buy:not(:disabled) { background:linear-gradient(135deg,var(--skin-a),var(--skin-b)); border-color:rgba(255,255,255,.5); color:#07111f; box-shadow:0 0 12px color-mix(in srgb, var(--skin-a) 38%, transparent); }
+        .sk-card.equipped { border-color:var(--skin-a); box-shadow:0 0 0 1px color-mix(in srgb, var(--skin-a) 40%, transparent),0 0 20px color-mix(in srgb, var(--skin-a) 32%, transparent),inset 0 0 18px color-mix(in srgb, var(--skin-b) 10%, transparent); }
+        .sk-card:hover, .sk-card:focus-within { transform:translateY(-3px) scale(1.015); border-color:var(--skin-a); box-shadow:0 0 22px color-mix(in srgb, var(--skin-a) 34%, transparent),inset 0 0 18px color-mix(in srgb, var(--skin-b) 12%, transparent); }
+        .sk-card:hover img { transform:scale(1.09) rotate(-2deg); }
+        .sk-card[data-skin="neon"] { --skin-a:#38bdf8; --skin-b:#22d3ee; }
+        .sk-card[data-skin="blue"] { --skin-a:#2563eb; --skin-b:#93c5fd; }
+        .sk-card[data-skin="fb"] { --skin-a:#a855f7; --skin-b:#22d3ee; }
+        .sk-card[data-skin="ph"] { --skin-a:#facc15; --skin-b:#ef4444; }
+        .sk-card[data-skin="usa"] { --skin-a:#ef4444; --skin-b:#3b82f6; }
+        .sk-card[data-skin="br"] { --skin-a:#22c55e; --skin-b:#facc15; }
+        .sk-card[data-skin="hermes"] { --skin-a:#ef4444; --skin-b:#fb7185; }
+        .sk-card[data-skin="clark"] { --skin-a:#f97316; --skin-b:#facc15; }
+        .sk-card[data-skin="jerecho"] { --skin-a:#38bdf8; --skin-b:#c4b5fd; }
+        .sk-card[data-skin="jian"] { --skin-a:#a855f7; --skin-b:#ec4899; }
+        .sk-rarity { display:inline-flex; align-items:center; justify-content:center; gap:5px; padding:3px 9px; border:1px solid rgba(216,180,254,.65); border-radius:999px; color:#f5d0fe; background:linear-gradient(90deg,rgba(88,28,135,.7),rgba(157,23,77,.55)); font-size:8px; font-weight:1000; letter-spacing:.2em; text-shadow:0 0 9px #d946ef; box-shadow:0 0 14px rgba(168,85,247,.35); }
+        .sk-card.legendary { grid-column:1 / -1; min-height:154px; padding:13px 10px; border:1px solid rgba(216,180,254,.85); background:radial-gradient(ellipse at 50% 15%,rgba(168,85,247,.26),transparent 60%),linear-gradient(120deg,rgba(49,18,82,.94),rgba(20,10,35,.98) 48%,rgba(76,5,45,.9)); box-shadow:0 0 0 1px rgba(168,85,247,.25),0 0 20px rgba(168,85,247,.34),0 0 42px rgba(236,72,153,.13),inset 0 0 24px rgba(192,132,252,.12); }
+        .sk-card.legendary::before { inset:-60%; opacity:.9; background:conic-gradient(from 0deg,transparent 0 18%,rgba(168,85,247,.25) 22%,transparent 30% 48%,rgba(236,72,153,.22) 54%,transparent 62% 80%,rgba(192,132,252,.2) 86%,transparent 94%); animation:sk-legendary-orbit 9s linear infinite; }
+        .sk-card.legendary::after { opacity:.42; background-image:repeating-linear-gradient(0deg,transparent 0 7px,rgba(216,180,254,.18) 8px,transparent 9px),radial-gradient(circle,#f0abfc 1px,transparent 1.8px),radial-gradient(circle,#c084fc 1px,transparent 1.8px); background-size:100% 100%,23px 27px,37px 31px; animation:sk-legendary-static 2.8s steps(2,end) infinite; }
+        .sk-card.legendary .sk-name { font-size:13px; letter-spacing:.16em; color:#f5d0fe; text-shadow:1px 0 #ec4899,-1px 0 #22d3ee,0 0 15px #c084fc; animation:sk-name-glitch 3.4s steps(1,end) infinite; }
+        .sk-card.legendary img { width:76px; height:76px; filter:drop-shadow(0 0 10px #c084fc) drop-shadow(0 0 23px #a855f7) drop-shadow(0 0 34px rgba(236,72,153,.65)); animation:sk-legendary-float 3s ease-in-out infinite; }
+        .sk-card.legendary .sk-ab { color:#e9d5ff; }
+        .sk-card.legendary .sk-btn { background:linear-gradient(100deg,#7e22ce,#db2777,#7e22ce); background-size:200% 100%; border-color:#e9d5ff; color:#fff; box-shadow:0 0 18px rgba(192,132,252,.5); animation:sk-legendary-button 3s linear infinite; }
+        .sk-card.legendary.equipped { box-shadow:0 0 0 1px #e9d5ff,0 0 25px rgba(168,85,247,.65),0 0 55px rgba(236,72,153,.24),inset 0 0 28px rgba(192,132,252,.18); }
+        @keyframes sk-aura-drift { from { transform:translate3d(-3%,1%,0) scale(.96) rotate(-4deg); } to { transform:translate3d(3%,-2%,0) scale(1.08) rotate(5deg); } }
+        @keyframes sk-particle-float { from { background-position:0 0,13px 17px; } to { background-position:0 -62px,13px -83px; } }
+        @keyframes sk-legendary-orbit { to { transform:rotate(360deg); } }
+        @keyframes sk-legendary-static { 0%,88%,100% { transform:translateX(0); opacity:.28; } 90% { transform:translateX(2px); opacity:.65; } 93% { transform:translateX(-3px); opacity:.5; } 96% { transform:translateX(1px); opacity:.7; } }
+        @keyframes sk-name-glitch { 0%,91%,94%,100% { transform:translateX(0); } 92% { transform:translateX(2px); text-shadow:2px 0 #ec4899,-2px 0 #22d3ee; } 93% { transform:translateX(-2px); } }
+        @keyframes sk-legendary-float { 0%,100% { transform:translateY(0) scale(1); } 50% { transform:translateY(-4px) scale(1.045); } }
+        @keyframes sk-legendary-button { to { background-position:200% 0; } }
+        @media (prefers-reduced-motion: reduce) { .sk-card,.sk-card::before,.sk-card::after,.sk-card img,.sk-card.legendary .sk-name,.sk-card.legendary .sk-btn { animation:none!important; transition:none!important; } }
+
         .sk-btn.equipped { background: rgba(251,191,36,.2); border-color: #fbbf24; color: #fde68a; }
         #overlay-gameover > div { max-height: calc(100dvh - 24px); overflow-y: auto; }
         #ability-button { position: absolute; right: 30px; bottom: calc(102px + env(safe-area-inset-bottom, 0px)); width: 64px; height: 64px; border-radius: 9999px; pointer-events: auto; touch-action: none; display: none; align-items: center; justify-content: center; font-size: 26px; font-weight: 900; color: #fff; background: rgba(15,23,42,.8); border: 2px solid #fbbf24; box-shadow: 0 0 16px rgba(251,191,36,.5); }
@@ -1877,10 +1921,10 @@
             <div class="text-[9px] font-bold tracking-widest uppercase text-slate-500 text-center mt-3">Developed by: Prodigal$ Brothers</div>
             <div class="start-credits-strip" aria-label="Prodigal$ Brothers team profiles. Hover or focus a profile to see its contribution.">
                 <div class="credit" tabindex="0"><div class="ring"><img class="credit-face" data-k="1" alt="Cris" /></div><b>Cris</b><span>Game programming</span><small class="credit-joke">Nagpataka rani sya!</small></div>
-                <div class="credit" tabindex="0"><div class="ring"><img class="credit-face" data-k="0" alt="Edrian" /></div><b>Edrian</b><span>Story concept</span><small class="credit-joke">Siya nagluto sa pancit canton.</small></div>
+                <div class="credit" tabindex="0"><div class="ring"><img class="credit-face" data-k="0" alt="Edrian" /></div><b>Edrian</b><span>Story concept</span><small class="credit-joke">Siya ang nagluto sa pancit kanton!</small></div>
                 <div class="credit" tabindex="0"><div class="ring"><img class="credit-face" data-k="3" alt="Vench" /></div><b>Vench</b><span>Gameplay ideas</span><small class="credit-joke">Siya nagpalit sa Coke.</small></div>
-                <div class="credit" tabindex="0"><div class="ring"><img class="credit-face" data-k="2" alt="Carl" /></div><b>Carl</b><span>Game direction</span><small class="credit-joke">Siya nag-uli sa botilya. naay deposit haha.</small></div>
-                <div class="credit" tabindex="0"><div class="ring"><img class="credit-face" data-k="jian" alt="Jian" /></div><b>Jian</b><span>Sound & script</span><small class="credit-joke">Siya nagpa-sound effect. Pati bugs, sound!</small></div>
+                <div class="credit" tabindex="0"><div class="ring"><img class="credit-face" data-k="2" alt="Carl" /></div><b>Carl</b><span>Game direction</span><small class="credit-joke">Siya nag-uli sa botilya.</small></div>
+                <div class="credit" tabindex="0"><div class="ring"><img class="credit-face" data-k="jian" alt="Jian" /></div><b>Jian</b><span>Sound & script</span><small class="credit-joke">Siya sa sound effect. Pati bugs</small></div>
             </div>
             <p style="margin-top:12px;text-align:center;font-size:10px;line-height:1.5;color:#94a3b8">This game is a work of fiction. Faces and likenesses of real people are used with their permission.</p>
             <p style="text-align:center;font-size:11px;font-weight:800;line-height:2.2">
@@ -1920,7 +1964,7 @@
                     <button id="promo-endless" type="button" class="arcade-btn btn-secondary">Hard Mode</button>
                     <button id="promo-menu" type="button" class="arcade-btn btn-secondary">Main Menu</button>
                 </div>
-                <p style="font-size:10px;color:#94a3b8">+1000 coins awarded for finishing the story</p>
+                <p style="font-size:10px;color:#94a3b8">+400 coins awarded for finishing the story</p>
             </div>
         </div>
     </div>
@@ -2553,7 +2597,7 @@
           const art = s.follow
             ? `<span class="sk-wings"><img class="sk-wings-photo" src="${avatarSrc().replace(/"/g, "&quot;")}" referrerpolicy="no-referrer" alt=""><img class="sk-wings-frame" src="${skinThumb(s)}" alt=""></span>`
             : `<img class="${s.boss ? "face" : ""}" src="${skinThumb(s)}" alt="">`;
-          return `<div class="sk-card${eq ? " equipped" : ""}${s.follow ? " wide" : ""}${s.follow && !owned ? " locked" : ""}">${art}<span class="sk-name">${s.name}</span><span class="sk-ab">${s.blurb}</span>${skinStats(s)}${btn}</div>`;
+          return `<div class="sk-card${eq ? " equipped" : ""}${s.follow ? " wide" : ""}${s.follow && !owned ? " locked" : ""}${s.id === "jian" ? " legendary" : ""}" data-skin="${s.id}">${s.id === "jian" ? `<span class="sk-rarity">✦ MYTHIC · VOID CLASS ✦</span>` : ""}${art}<span class="sk-name">${s.name}</span><span class="sk-ab">${s.blurb}</span>${skinStats(s)}${btn}</div>`;
         }).join("");
       }
       function refreshShop() {
@@ -2565,7 +2609,7 @@
               <div class="text-[10px] font-bold tracking-wide text-cyan-200">Immunity Potion (${POTION_SECS}s) · Owned <span class="sh-own">0</span>/${POTION_MAX} · press H</div></div>
               <button type="button" class="sh-buy arcade-btn btn-secondary px-3 py-2 text-[11px]"></button></div>`;
             el.querySelector(".sh-buy").addEventListener("click", buyPotion);
-            el.insertAdjacentHTML("beforeend", `<div class="sk-wrap"><div class="sk-title">Ship Skins</div><div class="sk-grid"></div></div>`);
+            el.insertAdjacentHTML("beforeend", `<div class="sk-wrap"><div class="sk-title">✦ SHIP SKIN ARMORY ✦</div><div class="sk-subtitle">Choose your aura · equip your legend</div><div class="sk-grid"></div></div>`);
             el.addEventListener("click", (ev) => {
               const link = ev.target.closest("[data-follow]");
               if (link) {
@@ -6532,7 +6576,7 @@
         sChoicesEl.innerHTML = "";
         storySetBg("booth");
         sPromoEl.classList.remove("hidden");
-        try { coins += 1000; saveMeta(); } catch {}
+        try { coins += 400; saveMeta(); } catch {}
         try { sound.playWaveClear(); } catch {}
       }
       function storyExitToMenu() {
