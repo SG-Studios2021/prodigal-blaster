@@ -21,7 +21,7 @@
 <p>Use this page to permanently delete your <strong>Prodigal$ Blaster</strong> account (developer: Prodigal$ Brothers).</p>
 <h2>What gets deleted</h2>
 <ul><li>Your cloud save: coins, items, skins, powers and progress</li><li>Your leaderboard name and score</li><li>Your sign-in account and the game data saved in this browser</li></ul>
-<p>Deletion happens right away and cannot be undone. Copies in Google's backup systems are removed according to Google's schedules.</p>
+<p>Deletion happens right away and cannot be undone. Copies in Supabase's backup systems are removed according to their schedules.</p>
 <h2>Delete now</h2>
 <p id="status" role="status">Loading...</p>
 <button id="signin" class="hidden" type="button">Sign in with Google</button>
@@ -40,45 +40,44 @@ const $ = (id) => document.getElementById(id);
 const say = (t) => { $("status").textContent = t; };
 const withTimeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("timed out")), ms))]);
 try {
-  const base = "https://www.gstatic.com/firebasejs/13.4.0/";
-  const [appSdk, A, F] = await withTimeout(Promise.all(["firebase-app.js", "firebase-auth.js", "firebase-firestore.js"].map((f) => import(base + f))), 20000);
-  const app = appSdk.initializeApp({
-          apiKey: "AIzaSyBLQNCSdlIzAW5q9GN57kDHtmJsvKtEX2o",
-          authDomain: "prodigal-runner.firebaseapp.com",
-          projectId: "prodigal-runner",
-          appId: "1:238978847862:web:adf54c221f2a41ec5fbb57"
-  });
-  const auth = A.getAuth(app), db = F.getFirestore(app);
-  const provider = new A.GoogleAuthProvider();
-  provider.setCustomParameters({ prompt: "select_account" });
-  let busy = false, done = false;
+  const { createClient } = await withTimeout(import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm"), 20000);
+  // Same values as in index.html (Supabase dashboard > Project Settings > API). The anon key is safe to ship.
+  const SUPABASE_URL = "https://kbuoyrfgjvyaubytjgsn.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_nYbsxhzUQFFOn6GrpzsQuw_KZR6D_4a";
+  if (/YOUR-/.test(SUPABASE_URL + SUPABASE_ANON_KEY)) throw new Error("not configured");
+  const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { flowType: "pkce", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+  let busy = false, done = false, current = null;
   const fail = (e) => say("That did not work (" + (e.code || e.message) + "). Try Chrome or Safari, or email us.");
-  A.onAuthStateChanged(auth, (user) => {
-    if (busy || done) return;
+  const render = (user) => {
+    current = user;
     $("signin").classList.toggle("hidden", !!user);
     $("confirm").classList.toggle("hidden", !user);
     $("agree").checked = false; $("delete").disabled = true;
-    say(user ? "Account: " + (user.isAnonymous ? "guest account on this device" : user.email || user.displayName) : "Sign in with the account you want to delete.");
+    say(user ? "Account: " + (user.is_anonymous ? "guest account on this device" : user.email || (user.user_metadata && user.user_metadata.name) || "signed in") : "Sign in with the account you want to delete.");
+  };
+  sb.auth.onAuthStateChange((event, session) => {
+    if (busy || done) return;
+    const user = session && session.user;
+    setTimeout(() => render(user || null), 0);
   });
-  $("signin").onclick = () => A.signInWithPopup(auth, provider).catch(fail);
-  $("other").onclick = () => A.signOut(auth).catch(fail);
+  $("signin").onclick = async () => {
+    const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: "select_account" } } });
+    if (error) fail(error);
+  };
+  $("other").onclick = () => sb.auth.signOut({ scope: "local" }).catch(fail);
   $("agree").onchange = () => { $("delete").disabled = !$("agree").checked; };
   $("delete").onclick = async () => {
-    const user = auth.currentUser;
-    if (!user) return;
+    if (!current) return;
     busy = true; $("delete").disabled = true;
     try {
-      const age = Date.now() - Date.parse(user.metadata.lastSignInTime);
-      if (!user.isAnonymous && !(age < 4 * 60 * 1000)) await A.reauthenticateWithPopup(user, provider);
       say("Deleting...");
-      const batch = F.writeBatch(db);
-      batch.delete(F.doc(db, "playerProfiles", user.uid));
-      batch.delete(F.doc(db, "blasterLeaderboard", user.uid));
-      await withTimeout(batch.commit(), 20000);
+      // Removes the cloud save, leaderboard row and the sign-in account itself.
+      const { error } = await withTimeout(Promise.resolve(sb.rpc("delete_my_account")), 20000);
+      if (error) throw error;
       for (const store of [localStorage, sessionStorage]) {
         try { for (const k of Object.keys(store)) if (k.startsWith("prodigal_blaster_")) store.removeItem(k); } catch {}
       }
-      try { await A.deleteUser(user); } catch (e) { if (!user.isAnonymous) throw e; await A.signOut(auth); }
+      try { await sb.auth.signOut({ scope: "local" }); } catch {}
       done = true;
       $("confirm").classList.add("hidden");
       say("Done. Your account and game data have been deleted.");
