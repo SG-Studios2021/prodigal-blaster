@@ -10313,10 +10313,16 @@ html.is-mobile #pb-loader .ld-stars::before{display:none}
           if (!force && Date.now() - lbLastFetch < LB_TTL_MS) return Promise.resolve();
           if (navigator.onLine === false) return Promise.resolve();
           if (!leaderboardTopIds.length) leaderboardStatus.textContent = "Loading";
-          lbInflight = sb.from(BLASTER_LEADERBOARD).select("uid,display_name,score").order("score", { ascending: false }).limit(5)
+          lbInflight = sb.from(BLASTER_LEADERBOARD).select("uid,display_name,score").order("score", { ascending: false }).limit(30)
             .then(({ data, error }) => {
               if (error) throw error;
-              const rows = data || [];
+              const seenGuests = new Set();
+              const rows = (data || []).filter((r) => {
+                if (!/^Anonymous \d{4}$/.test(String(r.display_name || ""))) return true;   // Google names are never merged
+                if (seenGuests.has(r.display_name)) return false;                           // same guest name = same person on a new anonymous session
+                seenGuests.add(r.display_name);
+                return true;
+              }).slice(0, 5);
               lbLastFetch = Date.now();
               renderLeaderboard({
                 empty: rows.length === 0,
