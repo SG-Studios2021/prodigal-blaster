@@ -2513,7 +2513,7 @@ html.is-mobile #pb-loader .ld-stars::before{display:none}
             <button id="pb-hero" type="button">
                 <span class="ph-lanes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
                 <span class="ph-dock" aria-hidden="true"><span class="ph-ring"></span><span class="ph-ship"><img alt="" /><span class="ph-flame"></span></span></span>
-                <span class="ph-text"><strong>PLAY</strong><span class="ph-name">Your ship</span></span>
+                <span class="ph-text"><strong>DEPLOY</strong><span class="ph-name">Your ship</span></span>
                 <span class="ph-go" aria-hidden="true"></span>
             </button>
             <div class="start-dashboard-header">
@@ -9165,9 +9165,8 @@ html.is-mobile #pb-loader .ld-stars::before{display:none}
           const text = ready() ? (s.name || "Your ship") + " is ready" : "Sign in or play as guest first";
           if (label.textContent !== text) label.textContent = text;
         };
-        hero.addEventListener("click", () => {
-          if (hero.classList.contains("launch")) return;
-          if (!ready()) { document.getElementById("btn-guest-play").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+        const launch = () => {
+          if (hero.classList.contains("launch") || !ready()) return;
           hero.classList.add("launch");
           setTimeout(() => {
             hero.classList.remove("launch");
@@ -9175,7 +9174,9 @@ html.is-mobile #pb-loader .ld-stars::before{display:none}
             window.PB_playLoader = null;
             try { btnStart.click(); } finally { window.PB_playLoader = loader; }
           }, 380);
-        });
+        };
+        window.PB_launch = launch;
+        hero.addEventListener("click", () => { if (window.PB_openDeploy) window.PB_openDeploy(ready()); });
         new MutationObserver(paint).observe(btnStart, { attributes: true });
         new IntersectionObserver(([e]) => { hero.classList.toggle("off", !e.isIntersecting); if (e.isIntersecting) paint(); }).observe(hero);
         window.addEventListener("pb-skin", paint);
@@ -11837,5 +11838,116 @@ html.is-mobile #hud-card .hud-min-btn { transition: none !important; }
 \n
 
 
+<style id="pb-deploy-css">
+#overlay-start .mode-select,#overlay-start .mode-note,#overlay-start .start-dashboard-actions{display:none!important}
+#overlay-start #pb-hero{--c:#34f5a0!important;background:repeating-linear-gradient(135deg,transparent 0 18px,rgba(52,245,160,.05) 18px 36px),linear-gradient(105deg,#03261a,#065f46 55%,#022c22);box-shadow:inset 0 0 0 2px #34f5a0,inset 0 0 40px rgba(52,245,160,.35)}
+#pb-hero strong{font-size:clamp(34px,8vw,76px);color:#eafff4;text-shadow:3px 3px 0 #059669,0 0 24px rgba(52,245,160,.7)}
+#pb-hero .ph-go{border-left-color:#a3ff12}
+#pb-dock{position:fixed;z-index:44;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translate(-50%,160%);visibility:hidden;transition:.3s;font:italic 900 18px/1 system-ui,sans-serif;letter-spacing:.08em;color:#022c22;background:#34f5a0;border:0;padding:15px 44px;cursor:pointer;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+#pb-dock.on{transform:translate(-50%,0);visibility:visible}
+#pb-pop{position:fixed;inset:0;z-index:45;display:none;overflow:auto;padding:16px;background:rgba(1,10,8,.86)}
+#pb-pop.on{display:flex}
+#pb-pop .box{margin:auto;width:min(100%,560px);padding:26px 22px;color:#eafff4;text-align:center;background:linear-gradient(160deg,#06291d,#050d16 70%);box-shadow:inset 0 0 0 2px #34f5a0,inset 0 0 50px rgba(52,245,160,.18);clip-path:polygon(24px 0,100% 0,100% calc(100% - 24px),calc(100% - 24px) 100%,0 100%,0 24px);animation:pb-pop .25s ease-out}
+#pb-pop h2{font:italic 900 clamp(24px,6vw,34px)/1.1 system-ui,sans-serif;margin:0 0 6px}
+#pb-pop p{margin:0 0 18px;font-size:13px;color:#a7d8c5}
+#pb-pop .row{display:flex;flex-wrap:wrap;gap:12px}
+#pb-pop .opt{flex:1 1 210px;padding:18px 14px;cursor:pointer;color:#eafff4;background:#0a1f1a;border:2px solid #1f7a5a;border-radius:4px;font:italic 900 17px/1.2 system-ui,sans-serif;transition:.15s}
+#pb-pop .opt small{display:block;margin-top:6px;font:500 12px/1.4 system-ui,sans-serif;color:#a7d8c5}
+#pb-pop .opt:hover,#pb-pop .opt:focus-visible{border-color:#a3ff12;background:#0d3b2b;transform:translateY(-3px)}
+#pb-pop .opt.main{background:#34f5a0;color:#022c22;border-color:#34f5a0}
+#pb-pop .opt.main small{color:#064e3b}
+#pb-pop .opt:disabled{opacity:.5;cursor:wait}
+#pb-pop .x{margin-top:16px;background:none;border:0;color:#a7d8c5;text-decoration:underline;cursor:pointer}
+@keyframes pb-pop{from{opacity:0;transform:scale(.92)}}
+@media (prefers-reduced-motion:reduce){#pb-pop .box,#pb-pop .opt,#pb-dock{animation:none;transition:none}}
+#pb-warp{position:fixed;inset:0;z-index:60;overflow:hidden;background:radial-gradient(circle at 50% 60%,#064e3b,#01100b 70%)}
+#pb-warp canvas,#pb-warp em{position:absolute;inset:0;width:100%;height:100%}
+#pb-warp em{background:#eafff4;opacity:0}
+#pb-warp .s{position:absolute;left:calc(50% - 75px);top:calc(55% - 75px);width:150px;height:150px}
+#pb-warp .s img{position:relative;width:100%;height:100%;object-fit:contain}
+#pb-warp .s i{position:absolute;left:58px;top:110px;width:34px;height:150px;border-radius:50%;background:linear-gradient(#fff,#a3ff12 25%,#10b981 55%,transparent)}
+#pb-warp u{position:absolute;left:calc(50% - 110px);top:calc(55% - 110px);width:220px;height:220px;border:4px solid #34f5a0;border-radius:50%}
+#pb-warp b{position:absolute;left:0;right:0;top:14%;text-align:center;color:#eafff4;font:italic 900 clamp(28px,8vw,56px)/1 system-ui,sans-serif;letter-spacing:.14em;text-shadow:0 0 24px #34f5a0}
+</style>
+<button id="pb-dock" type="button">DEPLOY</button>
+<div id="pb-pop" role="dialog" aria-modal="true" aria-labelledby="pb-pop-t"><div class="box"><h2 id="pb-pop-t"></h2><p></p><div class="row"></div><button type="button" class="x"></button></div></div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var pop=$("pb-pop"),dock=$("pb-dock"),hero=$("pb-hero"),lobby=$("overlay-start"),google=$("btn-google-login"),guest=$("btn-guest-play"),msg=$("auth-message");
+  var row=pop.querySelector(".row"),x=pop.querySelector(".x"),kind="",dismissed=false,seen=true;
+  function open(k,title,text,opts,close){
+    kind=k;$("pb-pop-t").textContent=title;pop.querySelector("p").textContent=text;x.textContent=close;row.textContent="";
+    opts.forEach(function(o){var b=document.createElement("button"),s=document.createElement("small");b.type="button";b.className="opt"+(o[3]?" main":"");b.textContent=o[0];s.textContent=o[1];b.appendChild(s);b.onclick=o[2];row.appendChild(b)});
+    pop.classList.add("on");row.firstChild.focus();
+  }
+  function shut(){pop.classList.remove("on");kind=""}
+  function signedOut(){return !window.PB_canPlay&&!window.PB_isAuthenticated&&!$("auth-provider-buttons").classList.contains("hidden")&&!guest.classList.contains("hidden")}
+  function signIn(){
+    open("sign","Pilot, identify yourself","Sign in to keep your progress, or jump in as a guest.",[
+      ["Continue with Google","Saves your coins and best score",function(){google.click()},true],
+      ["Play as guest","Progress clears when you close the tab",function(){guest.click()}]],"Not now");
+    row.firstChild.disabled=google.disabled;
+  }
+  function pick(id){$(id).click();shut();depart(window.PB_launch)}
+  var flying=false;
+  function depart(go){
+    if(flying)return;
+    if(!document.body.animate||matchMedia("(prefers-reduced-motion:reduce)").matches){go();return}
+    flying=true;
+    var d=document.createElement("div"),c=document.createElement("canvas"),g=c.getContext("2d"),ship=document.createElement("div"),src=hero.querySelector(".ph-ship img").getAttribute("src");
+    d.id="pb-warp";
+    var w=c.width=innerWidth,h=c.height=innerHeight,stars=[],t0=performance.now(),raf;
+    for(var i=0;i<90;i++)stars.push([Math.random()*w,Math.random()*h,.4+Math.random()]);
+    ship.className="s";ship.innerHTML='<i></i>';
+    if(src){var im=new Image();im.src=src;im.alt="";ship.appendChild(im)}
+    var title=document.createElement("b");title.textContent="DEPLOYING";
+    var ring=document.createElement("u"),flash=document.createElement("em");
+    d.append(c,ring,ship,title,flash);document.body.appendChild(d);
+    (function draw(now){
+      var t=Math.min((now-t0)/1400,1),v=2+t*t*70;
+      g.clearRect(0,0,w,h);g.lineWidth=2;g.strokeStyle="#7dffc4";g.beginPath();
+      stars.forEach(function(a){a[1]=(a[1]+v*a[2])%h;g.moveTo(a[0],a[1]);g.lineTo(a[0],a[1]-v*a[2]*1.8-2)});
+      g.stroke();raf=requestAnimationFrame(draw);
+    })(t0);
+    d.animate([{opacity:0},{opacity:1}],{duration:180,fill:"backwards"});
+    ship.animate([{transform:"translateY(40vh) scale(.6)"},{transform:"translateY(0) scale(1.15)",offset:.35},{transform:"translateY(5vh) scale(1.05)",offset:.62,easing:"cubic-bezier(.6,0,1,.5)"},{transform:"translateY(-95vh) scale(.5,1.5)"}],{duration:1400,fill:"both"});
+    ring.animate([{transform:"scale(.2)",opacity:0},{transform:"scale(.3)",opacity:1,offset:.6},{transform:"scale(4)",opacity:0}],{duration:1400,fill:"both"});
+    flash.animate([{opacity:0},{opacity:0,offset:.8},{opacity:1}],{duration:1400,fill:"both"});
+    setTimeout(function(){
+      cancelAnimationFrame(raf);
+      c.remove();ring.remove();ship.remove();title.remove();
+      d.style.background="transparent";
+      go();
+      setTimeout(function(){
+        flash.animate([{opacity:1},{opacity:0}],{duration:350,fill:"forwards"});
+        setTimeout(function(){d.remove();flying=false},360);
+      },420);
+    },1400);
+  }
+  window.PB_openDeploy=function(ready){
+    if(flying)return;
+    if(!ready){if(signedOut())signIn();return}
+    var wings=$("wings-label");
+    open("mode","Choose your mission",wings.classList.contains("hidden")?"Pick a story mode to deploy.":wings.textContent,[
+      ["Assembled","Tougher fights, stronger bosses and new upgrades. Climb the leaderboard.",function(){pick("mode-endless")}],
+      ["Express","Fast, cinematic and forgiving. Checkpoints save your chapter.",function(){pick("mode-story")}]],"Back to lobby");
+  };
+  x.onclick=function(){dismissed=true;shut()};
+  document.addEventListener("keydown",function(e){if(kind&&e.key==="Escape")x.onclick();if(kind)e.stopPropagation()},true);
+  function sync(){
+    var up=!lobby.classList.contains("hidden");
+    dock.classList.toggle("on",up&&!seen&&!kind);
+    if(kind&&(!up||(kind==="sign"&&!signedOut())))shut();
+    if(kind==="sign")row.firstChild.disabled=google.disabled;
+    if(up&&!kind&&!dismissed&&signedOut()&&!/^(Connecting|Loading)/.test(msg.textContent))signIn();
+  }
+  dock.onclick=function(){hero.click();sync()};
+  new IntersectionObserver(function(e){seen=e[e.length-1].isIntersecting;sync()},{threshold:.2}).observe(hero);
+  var m=new MutationObserver(sync);
+  [lobby,msg,google,guest,$("btn-start")].forEach(function(n){m.observe(n,{attributes:true,childList:true})});
+  setTimeout(sync,800);
+})();
+</script>
 </body>
 </html>
