@@ -2379,12 +2379,12 @@ html.is-mobile #pb-loader .ld-stars::before{display:none}
     if(document.readyState==="complete") done(3); else window.addEventListener("load",function(){ done(3); });
   }
   var skipFirst=false; try{ skipFirst=sessionStorage.getItem("pb_skip_loader")==="1"; sessionStorage.removeItem("pb_skip_loader"); }catch(e){}
-  if(!skipFirst) mount({min:9500,max:16000,steps:steps,waitForPlay:true});
+  if(!skipFirst) mount({min:3000,max:7000,steps:steps,waitForPlay:true});
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",start2); else start2();
 
   // ---- pressing PLAY: short loading screen, then the run starts
   window.PB_playLoader=function(go){
-    var ok=mount({min:2800,max:6000,steps:[],noSkip:true,onDone:go});
+    var ok=mount({min:1000,max:3000,steps:[],noSkip:true,onDone:go});
     return ok;   // false when a loader is already open (a double tap must not start two runs)
   };
 })();
@@ -3826,7 +3826,8 @@ html.is-mobile #pb-loader .ld-stars::before{display:none}
           this.musicMuted = !this.musicMuted;
           saveMeta();
           this.applyAudioState();
-          if (!this.musicMuted) document.getElementById("pb-bgm").play().catch(() => {});
+          let inRun = false; try { inRun = gamePhase === "playing" || gamePhase === "paused"; } catch {}
+          if (!this.musicMuted && inRun) document.getElementById("pb-bgm").play().catch(() => {});   // never start music in the lobby
         }
 
         playLaser(overdrive = false) {
@@ -4739,6 +4740,7 @@ html.is-mobile #pb-loader .ld-stars::before{display:none}
         deathSeq = null; setBgmSlow(false);
         gameOverOverlayEl.classList.add("hidden");
         gamePhase = "start";
+        stopLobbyBgm();
         try { if (typeof window.PB_refreshLeaderboard === "function") window.PB_refreshLeaderboard(false); } catch {}
         pointerFiring = false;
         touchFireHeld = false;
@@ -4753,6 +4755,10 @@ html.is-mobile #pb-loader .ld-stars::before{display:none}
       // ---------- slow-motion death ----------
       let deathSeq = null, deathPendingBadge = false;
       const DEATH_FINALE = 2.2, DEATH_SHOW = 3.6;   // seconds until the final blast / until the Game Over card appears
+      function stopLobbyBgm() {   // the lobby is silent: music only plays during a run
+        try { const b = document.getElementById("pb-bgm"); b.pause(); b.currentTime = 0; } catch {}
+        setBgmSlow(false);
+      }
       function setBgmSlow(on) {
         try {
           const b = document.getElementById("pb-bgm");
@@ -7873,6 +7879,7 @@ html.is-mobile #pb-loader .ld-stars::before{display:none}
         story.scene = null; story.queue.length = 0; story.tint = null; story.stage = "off";
         enemies.length = 0; enemyBullets.length = 0; particles.length = 0; fallenBlasts.length = 0;
         gamePhase = "start";
+        stopLobbyBgm();
         keys.clear();
         startOverlayEl.classList.remove("hidden");
         touchControlsEl.classList.add("hidden");
@@ -10398,6 +10405,7 @@ html.is-mobile #pb-loader .ld-stars::before{display:none}
               if (error) throw error;
             } else {
               // Full-page redirect to Google and back; the session is picked up on return.
+              try { sessionStorage.setItem("pb_skip_loader", "1"); } catch {}   // no long loading screen when we come back
               const { error } = await sb.auth.signInWithOAuth({
                 provider: "google",
                 options: { redirectTo: window.location.origin + window.location.pathname, queryParams: { prompt: "select_account" } }
@@ -10437,6 +10445,7 @@ html.is-mobile #pb-loader .ld-stars::before{display:none}
               clearDirty(user.uid);
             }
             // Reload so the game never keeps showing the previous account's coins.
+            try { sessionStorage.setItem("pb_skip_loader", "1"); } catch {}
             window.location.reload();
           } catch (error) {
             console.error("Supabase sign-out failed", error);
